@@ -214,6 +214,16 @@
       const [verifyPassword, setVerifyPassword] = useState('');
       const [toast, setToast] = useState({ show: false, message: '', type: 'success' });
 
+      // 모달이 열렸을 때 배경 화면이 이리저리 스크롤되는 현상 방지
+      useEffect(() => {
+        if (isRegisterOpen || selectedItem || isMapOpen) {
+          document.body.style.overflow = 'hidden';
+        } else {
+          document.body.style.overflow = 'unset';
+        }
+        return () => { document.body.style.overflow = 'unset'; };
+      }, [isRegisterOpen, selectedItem, isMapOpen]);
+
       const showToast = (message, type = 'success') => {
         setToast({ show: true, message, type });
         setTimeout(() => setToast({ show: false, message: '', type: 'success' }), 4000);
@@ -1194,28 +1204,30 @@
                             <p className="text-xs font-bold text-slate-600 dark:text-slate-300">
                               {verifyAction === 'resolve' ? '상태 변경을' : '글 삭제를'} 위해 등록 비밀번호를 입력해주세요.
                             </p>
-                            <div className="flex gap-2">
+                            <div className="flex flex-col sm:flex-row gap-2 mt-2">
                               <input 
                                 type="password"
                                 placeholder="비밀번호"
                                 value={verifyPassword}
                                 onChange={(e) => setVerifyPassword(e.target.value)}
-                                className="flex-1 px-3 py-2 text-base sm:text-sm rounded border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900"
+                                className="w-full sm:flex-1 px-3 py-2 text-base sm:text-sm rounded border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900"
                               />
-                              <button 
-                                onClick={executeItemAction} 
-                                className="px-4 py-2 bg-indigo-600 text-white text-xs font-bold rounded hover:bg-indigo-700 transition flex items-center space-x-1"
-                                disabled={isSyncing}
-                              >
-                                {isSyncing && <div className="animate-spin rounded-full h-3 w-3 border-2 border-white border-t-transparent"></div>}
-                                <span>확인</span>
-                              </button>
-                              <button 
-                                onClick={() => {setVerifyAction(null); setVerifyPassword('');}} 
-                                className="px-3 py-2 bg-slate-300 text-slate-700 dark:bg-slate-700 dark:text-slate-200 text-xs font-bold rounded"
-                              >
-                                취소
-                              </button>
+                              <div className="flex gap-2 w-full sm:w-auto">
+                                <button 
+                                  onClick={executeItemAction} 
+                                  className="flex-1 sm:flex-none px-4 py-2 bg-indigo-600 text-white text-xs font-bold rounded hover:bg-indigo-700 transition flex items-center justify-center space-x-1"
+                                  disabled={isSyncing}
+                                >
+                                  {isSyncing && <div className="animate-spin rounded-full h-3 w-3 border-2 border-white border-t-transparent"></div>}
+                                  <span>확인</span>
+                                </button>
+                                <button 
+                                  onClick={() => {setVerifyAction(null); setVerifyPassword('');}} 
+                                  className="flex-1 sm:flex-none px-3 py-2 bg-slate-300 text-slate-700 dark:bg-slate-700 dark:text-slate-200 text-xs font-bold rounded text-center"
+                                >
+                                  취소
+                                </button>
+                              </div>
                             </div>
                           </div>
                         )}
